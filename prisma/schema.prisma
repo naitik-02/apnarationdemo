@@ -1,0 +1,1049 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Customer {
+  id         Int         @id @default(autoincrement())
+  phone      String      @unique
+  orders     Order[]
+  cart       Cart?
+  complaints Complaint[]
+
+  addresses Address[]
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+}
+
+enum Role {
+  admin
+  manager
+  customer
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String?
+  email        String        @unique
+  phone        String?       @unique
+  role         Role          @default(customer)
+  permissions  String?       @db.Text
+  password     String?
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  activityLogs ActivityLog[]
+  blogPosts    BlogPost[]
+  orderRatings OrderRating[]
+}
+
+enum VehicleType {
+  motorcycle
+  bicycle
+  electric_scooter
+  none
+}
+
+enum WorkType {
+  full_time
+  part_time
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum PartnerStatus {
+  pending
+  under_review
+  approved
+  rejected
+  blocked
+}
+
+enum OwnershipType {
+  owned
+  rented
+}
+
+model DeliveryPartner {
+  id Int @id @default(autoincrement())
+
+  name  String
+  phone String @unique
+
+  isPhoneVerified      Boolean @default(false)
+  registrationStep     Int     @default(1)
+  registrationComplete Boolean @default(false)
+
+  isOnline    Boolean @default(false)
+  isAvailable Boolean @default(false)
+
+  country    String? @default("India")
+  state      String?
+  district   String?
+  postoffice String?
+  pincode    String?
+
+  assignedOrders Order[] @relation("AssignedPartner")
+
+  notifiedOrders Order[] @relation("NotifiedPartners")
+
+  vehicleType    VehicleType?
+  workType       WorkType?
+  aadharNumber   String?
+  aadharVerified Boolean        @default(false)
+  panNumber      String?
+  panName        String?
+  panDob         DateTime?
+  gender         Gender?
+  fatherName     String?
+  panPhoto       String?
+  evVehicleType  String?
+  evOwnership    OwnershipType?
+  purchaseProof  String?
+  numberPlate    String?
+  vehicleNumber  String?
+  rcPhoto        String?
+  mcOwnership    OwnershipType?
+  drivingLicense String?
+
+  status PartnerStatus @default(pending)
+
+  latitude    Float?
+  longitude   Float?
+  lastUpdated DateTime?
+
+  rating          Float @default(0)
+  completedOrders Int   @default(0)
+  totalEarning    Float @default(0)
+
+  phoneVerified   Boolean @default(false)
+  aadharVerified2 Boolean @default(false)
+  panVerified     Boolean @default(false)
+  bankVerified    Boolean @default(false)
+  vehicleVerified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum KycStatus {
+  pending
+  verified
+  rejected
+}
+
+enum StoreStatus {
+  open
+  closed
+}
+
+model Seller {
+  id                Int                    @id @default(autoincrement())
+  name              String
+  email             String                 @unique
+  phone             String                 @unique
+  slug             String?                 @unique
+  sellerProducts    SellerProduct[]
+  productRequests   SellerProductRequest[]
+  recentViews       RecentView[]
+  orders            Order[]
+  cartItems         CartItem[]
+  complaints        Complaint[]
+  storeName         String
+  storeAddress      String
+  rating            Float                  @default(0)
+  country           String?
+  postoffice        String?
+  district          String?
+  state             String?
+  pincode           String?
+  latitude          Float?
+  longitude         Float?
+  panCard_No        String?
+  panCard_Image     String?                @db.Text
+  aadhaarCard_Image String?                @db.Text
+  aadhaarCard_No    String?
+  kycStatus         KycStatus              @default(pending)
+  storeStatus       StoreStatus            @default(closed)
+  createdAt         DateTime               @default(now())
+}
+
+enum PaymentMethod {
+  COD
+  UPI
+  CARD
+  WALLET
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+}
+
+enum OrderStatus {
+  pending
+  accepted
+  out_for_delivery
+  delivered
+  cancelled
+}
+
+model Order {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user   Customer @relation(fields: [userId], references: [id])
+
+  sellerId Int
+  seller   Seller @relation(fields: [sellerId], references: [id])
+
+  addressId Int
+  address   Address @relation(fields: [addressId], references: [id])
+
+  items OrderItem[]
+
+  complaints Complaint[]
+  rating     OrderRating?
+
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(pending)
+
+  deliveryCharge Float @default(0)
+  deliveryRating Int?
+
+  orderStatus OrderStatus @default(pending)
+
+  totalItems  Int
+  totalAmount Float
+  finalAmount Float
+
+  deliveryDistance Float?
+
+  // ✅ THIS WAS MISSING
+  deliveryPartnerId Int?
+
+  deliveryPartner DeliveryPartner? @relation("AssignedPartner", fields: [deliveryPartnerId], references: [id])
+
+  notifiedPartners DeliveryPartner[] @relation("NotifiedPartners")
+
+  deliveredAt DateTime?
+
+  deliveryOtp  String?
+  otpExpiresAt DateTime?
+  otpVerified  Boolean   @default(false)
+  otpAttempts  Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id Int @id @default(autoincrement())
+
+  orderId Int
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  unit     String
+  quantity Int
+
+  price      Float
+  finalPrice Float
+}
+
+enum AddressType {
+  Home
+  Hotel
+  Other
+  Office
+}
+
+model Address {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        Customer    @relation(fields: [userId], references: [id])
+  orders      Order[]
+  name        String
+  phone       String
+  floor       String?
+  flat        String
+  addressLine String
+  landmark    String?
+  latitude    Float?
+  longitude   Float?
+  type        AddressType @default(Home)
+  isDefault   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Brand {
+  id Int @id @default(autoincrement())
+
+  name        String    @unique
+  image       String
+  slug        String    @unique
+  description String    @default("")
+  products    Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ProductStatus {
+  active
+  deactive
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  title           String
+  slug            String          @unique
+  units           ProductUnit[]
+  complaints      Complaint[]
+  recentViews     RecentView[]
+  shelfLife       String          @default("")
+  stock           Int             @default(0)
+  sold            Int             @default(0)
+  status          ProductStatus   @default(active)
+  returnable      Boolean         @default(false)
+  returnNotes     String          @default("No Return Policy")
+  fssaiLicense    String          @default("")
+  countryOfOrigin String          @default("")
+  description     String?         @db.LongText
+  features        String?         @db.LongText
+  cartItems       CartItem[]
+  categoryId      Int
+  category        Category        @relation(fields: [categoryId], references: [id])
+  subcategoryId   Int
+  subcategory     Subcategory     @relation(fields: [subcategoryId], references: [id])
+  brandId         Int
+  brand           Brand           @relation(fields: [brandId], references: [id])
+  tag             Json?
+  images          Json?
+  deliveryTime    String?
+  views           Int             @default(0)
+  rating          Float           @default(0)
+  isTrending      Boolean         @default(false)
+  isBestSeller    Boolean         @default(false)
+  isNewLaunch     Boolean         @default(false)
+  isSuperSaver    Boolean         @default(false)
+  totalSold       Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  productRatings  ProductRating[]
+  orderItems      OrderItem[]
+  sellerProducts  SellerProduct[]
+}
+
+model ProductUnit {
+  id         Int     @id @default(autoincrement())
+  productId  Int
+  product    Product @relation(fields: [productId], references: [id])
+  unit       String
+  price      Float
+  discount   Float   @default(0)
+  finalPrice Float
+}
+
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String
+  slug          String        @unique
+  image         String
+  products      Product[]
+  subcategories Subcategory[]
+
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  heroCategorySliders     HeroSection[]
+  topCategoryOnCategories TopCategoryOnCategory[]
+}
+
+model Subcategory {
+  id Int @id @default(autoincrement())
+
+  name  String
+  slug  String @unique
+  image String
+
+  description String @default("")
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+enum ComplaintStatus {
+  PENDING
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+model Complaint {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  orderId     Int
+  sellerId    Int
+  message     String
+  image       String?
+  status      ComplaintStatus @default(PENDING)
+  sellerReply String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user      Customer @relation(fields: [userId], references: [id])
+  order     Order    @relation(fields: [orderId], references: [id])
+  seller    Seller   @relation(fields: [sellerId], references: [id])
+  product   Product? @relation(fields: [productId], references: [id])
+  productId Int?
+}
+
+model CartItem {
+  id Int @id @default(autoincrement())
+
+  cartId Int
+  cart   Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  sellerId Int
+  seller   Seller @relation(fields: [sellerId], references: [id])
+
+  unit     String
+  quantity Int    @default(1)
+
+  price      Float
+  finalPrice Float
+
+  image String?
+  title String?
+}
+
+model Cart {
+  id Int @id @default(autoincrement())
+
+  userId Int      @unique
+  user   Customer @relation(fields: [userId], references: [id])
+
+  items CartItem[]
+
+  totalItems  Int   @default(0)
+  totalAmount Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AccountPrivacySettings {
+  id Int @id @default(autoincrement())
+
+  // Checkout options
+  guestCheckout             Boolean @default(true)
+  enableLoginDuringCheckout Boolean @default(false)
+
+  // Account creation
+  allowAccountCreationDuringCheckout Boolean @default(false)
+  allowAccountCreationOnMyAccount    Boolean @default(false)
+
+  sendPasswordLink Boolean @default(true)
+
+  // Account erasure
+  erasureRemovePersonalData   Boolean @default(false)
+  erasureRemoveDownloadAccess Boolean @default(false)
+  erasureAllowBulkRemoval     Boolean @default(false)
+
+  // Privacy policies
+  registrationPrivacyPolicy String @default("")
+  checkoutPrivacyPolicy     String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id Int @id @default(autoincrement())
+
+  action      String
+  description String?
+
+  // Relation to user
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id])
+
+  // Snapshot fields (denormalized)
+  userName  String?
+  userRole  String?
+  userEmail String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum AttributeType {
+  COLOR
+  RADIO
+  IMAGE
+  BUTTON
+  SELECT
+}
+
+enum AttributeSortOrder {
+  NAME
+  CUSTOM
+}
+
+model Attribute {
+  id Int @id @default(autoincrement())
+
+  name String @unique
+  slug String @unique
+
+  type      AttributeType      @default(SELECT)
+  sortOrder AttributeSortOrder @default(NAME)
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  attributeTerms AttributeTerm[]
+}
+
+model AttributeTerm {
+  id Int @id @default(autoincrement())
+
+  name String
+  slug String
+
+  attributeId Int
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+
+  colorCode String?
+  image     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, attributeId])
+}
+
+model Country {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  code      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  states    State[]
+}
+
+model State {
+  id Int @id @default(autoincrement())
+
+  countryId Int
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  name     String
+  isActive Boolean @default(true)
+
+  districts District[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([countryId])
+  @@index([name])
+}
+
+model District {
+  id Int @id @default(autoincrement())
+
+  stateId Int
+  state   State @relation(fields: [stateId], references: [id], onDelete: Cascade)
+
+  name     String
+  isActive Boolean @default(true)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  postOffices PostOffice[]
+
+  @@index([stateId])
+  @@index([name])
+}
+
+model Pincode {
+  id Int @id @default(autoincrement())
+
+  postOfficeId Int
+  postOffice   PostOffice @relation(fields: [postOfficeId], references: [id], onDelete: Cascade)
+
+  code     String
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postOfficeId])
+  @@index([code])
+}
+
+model PostOffice {
+  id Int @id @default(autoincrement())
+
+  districtId Int
+  district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+
+  name     String
+  isActive Boolean @default(true)
+
+  pincodes Pincode[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([districtId])
+  @@index([name])
+}
+
+model EmailSettings {
+  id Int @id @default(autoincrement())
+
+  fromName        String?
+  fromAddress     String?
+  emailFooterText String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum FaqType {
+  SHOPPING_AND_DELIVERY
+  RETURNS_AND_REFUNDS
+  PAYMENT_AND_SECURITY
+  ACCOUNT_AND_ORDERS
+  OTHERS
+}
+
+enum FaqStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model FooterContent {
+  id        Int      @id @default(autoincrement())
+  section1  Json
+  section2  Json
+  section3  Json
+  section4  Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum SliderStatus {
+  active
+  inactive
+}
+
+model HeroSection {
+  id Int @id @default(autoincrement())
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  title           String
+  description     String
+  backgroundImage String
+
+  discount String?
+
+  order Int @default(0)
+
+  status SliderStatus @default(active)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum AppStatus {
+  open
+  close
+}
+
+model distance_slabs {
+  id Int @id @default(autoincrement())
+
+  min_km Float
+  max_km Float
+  price  Float
+
+  setting_id Int
+  setting    Setting @relation(fields: [setting_id], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  id Int @id @default(autoincrement())
+
+  title String
+  logo  String?
+
+  storeStatus AppStatus @default(open)
+
+  open_time  Int @default(9)
+  close_time Int @default(8)
+
+  free_delivery_threshold Int @default(500)
+  platform_fee            Int @default(5)
+
+  default_delivery_charge Int @default(40)
+
+  distance_slabs distance_slabs[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MediaSetting {
+  id Int @id @default(autoincrement())
+
+  thumbnail_width  Int     @default(150)
+  thumbnail_height Int     @default(150)
+  thumbnail_crop   Boolean @default(true)
+
+  medium_maxWidth  Int @default(300)
+  medium_maxHeight Int @default(300)
+
+  large_maxWidth  Int @default(1024)
+  large_maxHeight Int @default(1024)
+
+  organizeUploads Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderRating {
+  id Int @id @default(autoincrement())
+
+  orderId Int   @unique
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  deliveryRating  Int?
+  deliveryComment String?
+
+  productRatings ProductRating[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProductRating {
+  id            Int         @id @default(autoincrement())
+  orderRatingId Int
+  orderRating   OrderRating @relation(fields: [orderRatingId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product     @relation(fields: [productId], references: [id])
+  rating        Int
+  comment       String?
+  image         String?
+}
+
+enum WeightUnit {
+  KG
+  G
+  LBS
+  OZ
+}
+
+enum DimensionUnit {
+  CM
+  M
+  MM
+  IN
+  YD
+}
+
+enum BackorderOption {
+  NO
+  YES
+  NOTIFY
+}
+
+model ProductSettings {
+  id               Int      @id @default(autoincrement())
+  reviews          Json
+  ratings          Json
+  measurementUnits Json
+  inventory        Json
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model TopCategory {
+  id         Int                     @id @default(autoincrement())
+  categories TopCategoryOnCategory[]
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+}
+
+model TopCategoryOnCategory {
+  topCategoryId Int
+  categoryId    Int
+  topCategory   TopCategory @relation(fields: [topCategoryId], references: [id], onDelete: Cascade)
+  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([topCategoryId, categoryId])
+}
+
+model StoreSettings {
+  id               Int      @id @default(autoincrement())
+  addressLine1     String?
+  city             String?
+  postcode         String?
+  country          String?
+  state            String?
+  sellingCountries Json?
+  shippingEnabled  Boolean  @default(true)
+  currency         String   @default("INR")
+  currencyPosition String   @default("left")
+  numberOfDecimals Int      @default(2)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model PaymentSettings {
+  id Int @id @default(autoincrement())
+
+  cod          Json
+  check        Json
+  bankTransfer Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EmailGeneralSettings {
+  id              Int      @id @default(autoincrement())
+  fromName        String   @default("")
+  fromAddress     String   @default("")
+  emailFooterText String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AdminNotification {
+  id Int @id @default(autoincrement())
+
+  type String @unique
+  data Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomerNotification {
+  id Int @id @default(autoincrement())
+
+  type String @unique
+  data Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StoreVisibility {
+  id Int @id @default(autoincrement())
+
+  mode StoreMode @default(live)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum StoreMode {
+  coming_soon
+  live
+}
+
+enum PageStatus {
+  published
+  draft
+  trash
+}
+
+model Page {
+  id     Int     @id @default(autoincrement())
+  title  String
+  slug   String  @unique
+  design String?
+
+  status PageStatus @default(draft)
+
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    Json?
+
+  sections Section[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Section {
+  id     Int    @id @default(autoincrement())
+  type   String
+  fields Json
+  order  Int
+
+  pageId Int
+  page   Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+}
+
+enum BlogDesign {
+  v1
+  v2
+}
+
+enum BlogStatus {
+  draft
+  published
+  trash
+}
+
+model BlogPost {
+  id Int @id @default(autoincrement())
+
+  title       String
+  slug        String @unique
+  description String @unique
+
+  design BlogDesign @default(v1)
+
+  sections BlogSection[]
+
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    Json?
+
+  categoryId Int
+  category   BlogCategory @relation(fields: [categoryId], references: [id])
+
+  featuredImage String? @default("")
+
+  tags Json?
+
+  authorId Int?
+  author   User? @relation(fields: [authorId], references: [id])
+
+  publishedAt DateTime?
+
+  status BlogStatus @default(draft)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogSection {
+  id Int @id @default(autoincrement())
+
+  type   String
+  fields Json
+
+  order Int @default(0)
+
+  blogId Int
+  blog   BlogPost @relation(fields: [blogId], references: [id], onDelete: Cascade)
+}
+
+model BlogCategory {
+  id Int @id @default(autoincrement())
+
+  name          String            @unique
+  slug          String            @unique
+  subCategories BlogSubCategory[]
+
+  description String?
+
+  posts BlogPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogSubCategory {
+  id Int @id @default(autoincrement())
+
+  name String
+  slug String @unique
+
+  description String?
+
+  parentCategoryId Int
+  parentCategory   BlogCategory @relation(fields: [parentCategoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SellerProduct {
+  sellerId  Int
+  productId Int
+  seller    Seller  @relation(fields: [sellerId], references: [id],onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id] )
+
+  @@id([sellerId, productId])
+}
+
+model SellerProductRequest {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String   @db.LongText
+  images      Json
+  sellerId    Int
+  seller      Seller   @relation(fields: [sellerId], references: [id])
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model RecentView {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  sellerId  Int
+  viewedAt  DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id])
+  seller    Seller   @relation(fields: [sellerId], references: [id])
+
+  @@unique([userId, productId, sellerId])
+}
