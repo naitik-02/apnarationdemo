@@ -38,7 +38,7 @@ const Navbar = ({ onCartClick }) => {
     setDeliveryLoginOpen,
     userLocation,
     isLocationPopupOpen,
-        setIsLocationPopupOpen,
+    setIsLocationPopupOpen,
   } = useUI();
 
   const router = useRouter();
@@ -107,10 +107,10 @@ const Navbar = ({ onCartClick }) => {
     if (!e.target.value) resetTranscript();
   };
 
-const closeAllOverlays = () => {
-  setIsAccountDropdownOpen(false);
-  if (userLocation?.district) setIsLocationPopupOpen(false); // guard
-};
+  const closeAllOverlays = () => {
+    setIsAccountDropdownOpen(false);
+    if (userLocation?.district) setIsLocationPopupOpen(false); // guard
+  };
 
   const cartCount = cart?.items?.length > 0;
 
@@ -135,7 +135,6 @@ const closeAllOverlays = () => {
               <LocationSelector
                 userLocation={userLocation}
                 toggleLocationPopup={() => setIsLocationPopupOpen((v) => !v)}
-               
               />
             </div>
             <div className="hidden md:flex flex-1 min-w-0 px-2 lg:px-4">
@@ -277,18 +276,18 @@ const closeAllOverlays = () => {
           </div>
         </div>
 
-       {isLocationPopupOpen && <LocationPopup />}
+        {isLocationPopupOpen && <LocationPopup />}
       </nav>
 
-    {(isAccountDropdownOpen) && (
-  <div
-    className="fixed inset-0 z-20 bg-black/10"
-    onClick={() => {
-      setIsAccountDropdownOpen(false);
-      if (userLocation?.district) setIsLocationPopupOpen(false); 
-    }}
-  />
-)}
+      {isAccountDropdownOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black/10"
+          onClick={() => {
+            setIsAccountDropdownOpen(false);
+            if (userLocation?.district) setIsLocationPopupOpen(false);
+          }}
+        />
+      )}
 
       {isSideMenuOpen && (
         <>

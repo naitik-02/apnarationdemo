@@ -54,7 +54,6 @@ export const CategoryProvider = ({ children }) => {
       setBtnLoading(false);
       const { data } = await axios.delete(
         "/api/Admin/category/delete",
-
         {
           data: { id },
           withCredentials: true,
@@ -63,7 +62,6 @@ export const CategoryProvider = ({ children }) => {
 
       toast.success(data?.message);
       localStorage.removeItem("categories");
-
       fetchCategories();
       setBtnLoading(false);
     } catch (error) {

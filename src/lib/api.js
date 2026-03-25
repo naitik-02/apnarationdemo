@@ -23,7 +23,7 @@ export const getFooterData = async () => {
   }
 };
 
-export const getHomeData = async (latitude, longitude, radius = 1000) => {
+export const getHomeData = async (latitude, longitude, radius = 5000) => {
   try {
     const res = await fetch(`${PROJECT_URL}/api/User/home`, {
       method: "POST",
@@ -241,12 +241,12 @@ export const getProducts = async ({
   }
 };
 
-export async function getNearbySellers(radius = 2000) {
+export async function getNearbySellers(radius = 5000) {
   try {
     const cookieStore = await cookies();
     const cookieHeader = cookieStore.toString();
 
-    const res = await fetch("http://localhost:3001/api/User/sellers", {
+    const res = await fetch(`${PROJECT_URL}/api/User/sellers`, {
       method: "POST",
       headers: {
         Cookie: cookieHeader,

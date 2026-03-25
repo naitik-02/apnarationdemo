@@ -3,6 +3,7 @@ import React from "react";
 import { useUI } from "@/context/uiContext";
 import { fetchFullLocation } from "@/lib/location";
 import { Loader2, Navigation, MapPin, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const LocationPopup = () => {
   const {
@@ -13,6 +14,8 @@ const LocationPopup = () => {
     setIsLocationPopupOpen,
   } = useUI();
 
+  const router = useRouter()
+
   const hasLocation = userLocation?.state && userLocation?.pincode;
 
   const handleFetchLocation = async () => {
@@ -20,6 +23,7 @@ const LocationPopup = () => {
       setLoadingLocation(true);
       const location = await fetchFullLocation();
       updateLocation(location);
+window.location.reload();
       setIsLocationPopupOpen(false);
     } catch (error) {
       console.log("Location fetch error:", error);

@@ -15,8 +15,8 @@ import Loading from "@/components/loading";
 import Link from "next/link";
 
 const DashboardLogin = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("admin5@gmail.com");
+  const [password, setPassword] = useState("admin5");
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 

@@ -9,7 +9,7 @@ const BusinessPromotion = () => {
         href="tel:9718925775"
         className="font-bold text-green-600 hover:underline"
       >
-       {" "}9718925775
+       {" "}8210958314
       </a>
       .
     </p>
