@@ -19,12 +19,8 @@ const LocationPopup = () => {
     try {
       setLoadingLocation(true);
       const location = await fetchFullLocation();
-
       updateLocation(location);
-
       setIsLocationPopupOpen(false);
-
-      window.location.reload();
     } catch (error) {
       console.log("Location fetch error:", error);
     } finally {

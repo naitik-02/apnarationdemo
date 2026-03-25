@@ -4,23 +4,23 @@ export const fetchFullLocation = async () => {
   }
 
   const coords = await new Promise((resolve, reject) => {
- navigator.geolocation.getCurrentPosition(
-  (position) => {
-    resolve({
-      latitude: position.coords.latitude,
-      longitude: position.coords.longitude,
-    });
-  },
-  (error) => {
-    console.log("ERROR:", error);
-    reject(error);
-  },
-  {
-    enableHighAccuracy: true,  
-    timeout: 10000,          
-    maximumAge: 0,
-  }
-);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.log("ERROR:", error);
+        reject(error);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 60000,
+      },
+    );
   });
 
   const response = await fetch(
@@ -28,12 +28,30 @@ export const fetchFullLocation = async () => {
   );
 
   const data = await response.json();
+
+  const addr = data.address;
+
+  if (!addr) throw new Error("Location lookup failed");
+
   return {
     latitude: coords.latitude,
     longitude: coords.longitude,
-    city: data.address.city || data.address.town || "",
-    district: data.address.state_district || "",
-    state: data.address.state || "",
-    pincode: data.address.postcode || "",
+    city:
+      addr.city ||
+      addr.town ||
+      addr.suburb ||
+      addr.village ||
+      addr.hamlet ||
+      "",
+    district:
+      addr.state_district ||
+      addr.county ||
+      addr.city_district ||
+      addr.district ||
+      "",
+
+    state: addr.state || addr.state_code || addr.region || addr.city || "",
+
+    pincode: addr.postcode || "",
   };
 };

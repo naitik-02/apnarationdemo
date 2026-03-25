@@ -1,7 +1,6 @@
 const PROJECT_URL = process.env.NEXT_PUBLIC_SERVER || "http://localhost:3001";
 import { cookies } from "next/headers";
 
-
 export const getFooterData = async () => {
   try {
     const res = await fetch(`${PROJECT_URL}/api/User/footer`);
@@ -24,8 +23,7 @@ export const getFooterData = async () => {
   }
 };
 
-
-export const getHomeData = async (latitude,longitude, radius = 1000) => {
+export const getHomeData = async (latitude, longitude, radius = 1000) => {
   try {
     const res = await fetch(`${PROJECT_URL}/api/User/home`, {
       method: "POST",
@@ -53,7 +51,6 @@ export const getHomeData = async (latitude,longitude, radius = 1000) => {
     }
 
     return JSON.parse(text);
-
   } catch (error) {
     console.error("Home API Error:", error.message);
     return null;
@@ -244,20 +241,17 @@ export const getProducts = async ({
   }
 };
 
-
-
-export async function getNearbySellers(radius = 1000) {
+export async function getNearbySellers(radius = 2000) {
   try {
-
-      const cookieStore = await cookies();
+    const cookieStore = await cookies();
     const cookieHeader = cookieStore.toString();
 
     const res = await fetch("http://localhost:3001/api/User/sellers", {
       method: "POST",
       headers: {
-        Cookie: cookieHeader, 
+        Cookie: cookieHeader,
       },
-       body: JSON.stringify({ radius }),
+      body: JSON.stringify({ radius }),
 
       cache: "no-store",
     });

@@ -17,52 +17,49 @@ export const UIProvider = ({ children }) => {
   const [activeOrders, setActiveOrders] = useState(null);
   const [userLocation, setUserLocation] = useState(defaultLocation);
   const [loadingLocation, setLoadingLocation] = useState(false);
-  const [isLocationPopupOpen, setIsLocationPopupOpen] = useState(false); 
+  const [isLocationPopupOpen, setIsLocationPopupOpen] = useState(false);
   const [redirectPath, setRedirectPath] = useState(null);
 
-
   useEffect(() => {
-    const saved = localStorage.getItem("userLocation");
-    if (saved) {
-      setUserLocation(JSON.parse(saved));
-    } else {
-      setIsLocationPopupOpen(true); 
+    try {
+      const saved = localStorage.getItem("userLocation");
+      if (saved) setUserLocation(JSON.parse(saved));
+      else setIsLocationPopupOpen(true);
+    } catch {
+      setIsLocationPopupOpen(true);
     }
   }, []);
 
   const updateLocation = (location) => {
     setUserLocation(location);
     localStorage.setItem("userLocation", JSON.stringify(location));
-    document.cookie = `lat=${location.latitude}; path=/`;
-    document.cookie = `lng=${location.longitude}; path=/`;
-    document.cookie = `city=${location.city}; path=/`;
+    document.cookie = `lat=${location.latitude}; path=/; max-age=2592000; SameSite=Lax`;
+    document.cookie = `lng=${location.longitude}; path=/; max-age=2592000; SameSite=Lax`;
+    document.cookie = `city=${location.city}; path=/; max-age=2592000; SameSite=Lax`;
   };
 
-
-
   const fetchSellerDistances = async (items = []) => {
-  try {
-    const loc = JSON.parse(localStorage.getItem("userLocation") || "null");
-    if (!loc?.latitude || !loc?.longitude) return {};
- 
-    const sellerIds = [
-      ...new Set(
-        items
-          .map((item) => item.sellerId)
-          .filter(Boolean)
-          .map(String)
-      ),
-    ];
- 
-    if (sellerIds.length === 0) return {};
-    const res = await axios.get(
-      `/api/User/seller-distance?lat=${loc.latitude}&lng=${loc.longitude}&ids=${sellerIds.join(",")}`
-    );
-    return res.data.distances || {};
-  } catch {
-    return {};
-  }
-};
+    try {
+      const loc = JSON.parse(localStorage.getItem("userLocation") || "null");
+      if (!loc?.latitude || !loc?.longitude) return {};
+      const sellerIds = [
+        ...new Set(
+          items
+            .map((item) => item.sellerId)
+            .filter(Boolean)
+            .map(String),
+        ),
+      ];
+
+      if (sellerIds.length === 0) return {};
+      const res = await axios.get(
+        `/api/User/seller-distance?lat=${loc.latitude}&lng=${loc.longitude}&ids=${sellerIds.join(",")}`,
+      );
+      return res.data.distances || {};
+    } catch {
+      return {};
+    }
+  };
 
   return (
     <UIContext.Provider
@@ -83,8 +80,8 @@ export const UIProvider = ({ children }) => {
         updateLocation,
         loadingLocation,
         setLoadingLocation,
-        isLocationPopupOpen,      
-        setIsLocationPopupOpen,   
+        isLocationPopupOpen,
+        setIsLocationPopupOpen,
       }}
     >
       {children}

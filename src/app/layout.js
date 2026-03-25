@@ -25,15 +25,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-       
         <ClientProviders>
-        <DeliveryPartnerLoginModal/>
-            <LoginModal/>
-            <SellerLoginModal/>
-             <PasswordGate>
-            {children}
-            </PasswordGate>
-        
+          <DeliveryPartnerLoginModal />
+          <LoginModal />
+          <SellerLoginModal />
+          {children}
         </ClientProviders>
       </body>
     </html>

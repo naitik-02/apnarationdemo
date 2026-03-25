@@ -135,9 +135,7 @@ const closeAllOverlays = () => {
               <LocationSelector
                 userLocation={userLocation}
                 toggleLocationPopup={() => setIsLocationPopupOpen((v) => !v)}
-                toggleAccountDropdown={() =>
-                  setIsAccountDropdownOpen((v) => !v)
-                }
+               
               />
             </div>
             <div className="hidden md:flex flex-1 min-w-0 px-2 lg:px-4">
@@ -282,7 +280,7 @@ const closeAllOverlays = () => {
        {isLocationPopupOpen && <LocationPopup />}
       </nav>
 
-    {(isAccountDropdownOpen || isLocationPopupOpen) && (
+    {(isAccountDropdownOpen) && (
   <div
     className="fixed inset-0 z-20 bg-black/10"
     onClick={() => {

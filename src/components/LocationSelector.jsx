@@ -2,12 +2,13 @@ import { ChevronDown, MapPin } from "lucide-react";
 import React from "react";
 
 const LocationSelector = ({ userLocation, toggleLocationPopup }) => {
-  const hasLocation = userLocation?.state && userLocation?.pincode;
+  const hasLocation = !!userLocation?.state;
 
-  const locationText = hasLocation
-    ? `${userLocation.state} - ${userLocation.pincode}`
-    : "Fetch Location";
-
+  const primaryText =
+    userLocation?.district || userLocation?.city || "Set Location";
+  const secondaryText = hasLocation
+    ? `${userLocation.state}${userLocation.pincode ? " · " + userLocation.pincode : ""}`
+    : "Fetch location";
 
   return (
     <>
@@ -17,12 +18,11 @@ const LocationSelector = ({ userLocation, toggleLocationPopup }) => {
           className="flex items-center gap-1 px-2 py-1.5 rounded-sm  bg-gray-100 hover:bg-gray-200 transition group max-w-full"
         >
           <div className="flex flex-col justify-center text-left min-w-0">
-            <span className="text-[11px]  text-xs md:text-sm font-bold text-gray-800 truncate">
-              Quick Delivery
+            <span className="text-xs font-bold text-gray-800 truncate">
+              {primaryText} 
             </span>
-
-            <span className="text-[9px] sm:text-[10px] text-gray-500 truncate max-w-[140px]">
-              {locationText}
+            <span className="text-[9px] sm:text-[10px] text-gray-500 truncate">
+              {secondaryText} 
             </span>
           </div>
 
@@ -39,12 +39,11 @@ const LocationSelector = ({ userLocation, toggleLocationPopup }) => {
                 transition  group"
         >
           <div className="flex flex-col justify-center text-left">
-            <span className="text-sm font-bold text-gray-800">
-              Quick Delivery
+            <span className="text-xs font-bold text-gray-800 truncate">
+              {primaryText}
             </span>
-
-            <span className="text-xs text-gray-500 truncate">
-              {locationText}
+            <span className="text-[9px] sm:text-[10px] text-gray-500 truncate">
+              {secondaryText}
             </span>
           </div>
 
