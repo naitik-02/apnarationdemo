@@ -292,11 +292,11 @@ const Category = ({ slug }) => {
                 <p className="text-sm text-gray-500">
                   👉 For more information, please contact us at
                   <a
-                    href="tel:9718925775"
+                    href="tel:8210958314"
                     className="font-bold text-green-600 hover:underline"
                   >
                     {" "}
-                    9718925775
+                    8210958314
                   </a>
                 </p>
               </div>
