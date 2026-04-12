@@ -281,6 +281,6 @@ If you found this project useful:
 
 **Naitik Singh**
 
-* [Porfolio](https://aboutnaitik.netlify.app/)
+* [Portfolio](https://aboutnaitik.netlify.app/)
 * [LinkedIn](https://www.linkedin.com/in/naitik-singh-130504267/)
 ---
