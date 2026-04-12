@@ -281,8 +281,6 @@ If you found this project useful:
 
 **Naitik Singh**
 
-* Portfolio: [https://your-portfolio.com](https://aboutnaitik.netlify.app/)
-* LinkedIn: [https://linkedin.com/in/your-profile](https://www.linkedin.com/in/naitik-singh-130504267/)
-* GitHub: [https://github.com/your-username](https://github.com/naitik-02/)
-
+* [Porfolio](https://aboutnaitik.netlify.app/)
+* [LinkedIn](https://www.linkedin.com/in/naitik-singh-130504267/)
 ---
