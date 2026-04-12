@@ -72,15 +72,15 @@ Designed with **scalability, performance, and real-world deployment challenges i
 
 ```mermaid
 flowchart TD
-    A[Client - Browser] --> B[Next.js Frontend (App Router)]
-    B --> C[API Routes (Backend)]
+    A[Client Browser] --> B[Next.js Frontend - App Router]
+    B --> C[API Routes Backend]
     C --> D[Business Logic Layer]
     D --> E[Prisma ORM]
     E --> F[(MySQL Database)]
 
     subgraph Deployment
-        B --> V[Vercel]
-        F --> R[Railway]
+        B --> V[Vercel Deployment]
+        F --> R[Railway Database]
     end
 ```
 
