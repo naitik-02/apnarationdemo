@@ -33,7 +33,7 @@ Designed with **scalability, performance, and real-world deployment challenges i
 
 ## 🏗️ System Architecture
 
-### 🔹 High-Level Architecture (ASCII)
+### 🔹 High-Level Architecture
 
 ```
                 ┌──────────────────────────────┐
